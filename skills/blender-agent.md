@@ -12,6 +12,7 @@ blender --background --factory-startup --python-exit-code 1 \
 ```
 
 Optional panel artwork belongs in `assets/textures/`; see that directory's
-README for filenames and panel mapping. The builder must remain usable without
-any artwork files. Keep the GLB and preview paths configurable through the
-script's CLI arguments.
+README for filenames, panel aspect ratios, and PBR maps. Missing artwork falls
+back to solid materials. The build validates UVs, winding, origin-centering,
+applied transforms, material/mesh names, embedded images, and the 768x768
+four-view preview. Keep the output paths configurable through the CLI.

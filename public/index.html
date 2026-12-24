@@ -15,6 +15,8 @@
       header, footer { padding: 1rem 1.25rem; }
       header { background: #e85d24; color: white; }
       h1 { margin: 0; font-size: 1.2rem; }
+      .product-picker { display: flex; align-items: center; gap: .6rem; padding: 1rem 1.25rem 0; }
+      select { max-width: 100%; padding: .55rem; border: 1px solid #d3b9aa; border-radius: .4rem; background: white; color: inherit; }
       main { min-height: 65vh; display: grid; place-items: center; padding: 1rem; }
       model-viewer { width: min(100%, 50rem); height: min(72vh, 42rem); min-height: 24rem; background: radial-gradient(circle, #fff 0%, #fff8f2 72%); --poster-color: transparent; }
       footer { text-align: center; color: #67483a; font-size: .9rem; }
@@ -22,6 +24,11 @@
   </head>
   <body>
     <header><h1>SOK Orange Juice · 250 ml</h1></header>
+    <div class="product-picker">
+      <label for="product-select">Product</label>
+      <select id="product-select" aria-label="Choose a product"></select>
+      <span id="catalog-status" role="status" aria-live="polite"></span>
+    </div>
     <main>
       <model-viewer
         src="./models/sok-carton.glb"
@@ -29,13 +36,54 @@
         auto-rotate
         camera-controls
         ar
+        ar-modes="webxr scene-viewer quick-look"
         shadow-intensity="1"
         exposure="1"
+        environment-image="neutral"
+        camera-target="0m 0m 0m"
+        camera-orbit="0deg 70deg 18cm"
         loading="eager">
       </model-viewer>
     </main>
     <footer>Drag to explore · Select AR to view in your space</footer>
     <script>
+      const viewer = document.querySelector("model-viewer");
+      const selector = document.querySelector("#product-select");
+      const catalogStatus = document.querySelector("#catalog-status");
+      fetch("./products.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`Product catalog request failed: ${response.status}`);
+          return response.json();
+        })
+        .then((catalog) => {
+          for (const product of catalog.products) {
+            const option = document.createElement("option");
+            option.value = product.id;
+            option.textContent = `${product.brand} · ${product.size} · ${product.flavor}`;
+            selector.append(option);
+          }
+          for (const template of catalog.futureProducts) {
+            const group = document.createElement("optgroup");
+            group.label = template.brand;
+            for (const size of template.sizes) {
+              const option = document.createElement("option");
+              option.disabled = true;
+              option.textContent = `${size} · add flavors and model`;
+              group.append(option);
+            }
+            selector.append(group);
+          }
+          selector.addEventListener("change", () => {
+            const product = catalog.products.find((entry) => entry.id === selector.value);
+            if (!product) return;
+            viewer.src = product.model;
+            viewer.alt = `A 3D model of ${product.brand} ${product.size} ${product.flavor}`;
+          });
+        })
+        .catch((error) => {
+          catalogStatus.textContent = "Product list could not be loaded.";
+          console.error(error);
+        });
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
       }

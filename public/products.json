@@ -1,0 +1,19 @@
+{
+  "products": [
+    {
+      "id": "sok-orange-250ml",
+      "brand": "SOK",
+      "size": "250 ml",
+      "flavor": "Orange",
+      "model": "./models/sok-carton.glb"
+    }
+  ],
+  "futureProducts": [
+    {
+      "brand": "NUTS",
+      "sizes": ["340g", "600g", "1kg"],
+      "flavors": [],
+      "modelPattern": "./models/nuts-{size}-{flavor}.glb"
+    }
+  ]
+}
