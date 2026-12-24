@@ -1,0 +1,10 @@
+{
+  "name": "SOK Orange Juice 3D Viewer",
+  "short_name": "SOK 3D",
+  "description": "Explore the 250 ml SOK orange juice carton in 3D and AR.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f2",
+  "theme_color": "#e85d24"
+}
