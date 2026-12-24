@@ -1,0 +1,60 @@
+name: Build 3D carton
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/**"
+      - "assets/textures/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y blender python3-numpy python3-pil
+      - name: Build model and contact sheet
+        run: |
+          blender --background --factory-startup --python-exit-code 1 \
+            --python scripts/build_sok_carton.py -- \
+            --out public/models/sok-carton.glb \
+            --preview renders/contact-sheet.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sok-carton-build
+          path: |
+            renders/contact-sheet.png
+            public/models/sok-carton.glb
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

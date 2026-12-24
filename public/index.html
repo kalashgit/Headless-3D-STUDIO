@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e85d24">
+    <meta name="description" content="Explore the 250 ml SOK orange juice carton in 3D.">
+    <link rel="manifest" href="./manifest.json">
+    <title>SOK Orange Juice — 3D</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; background: #fff8f2; color: #28170f; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+      header, footer { padding: 1rem 1.25rem; }
+      header { background: #e85d24; color: white; }
+      h1 { margin: 0; font-size: 1.2rem; }
+      main { min-height: 65vh; display: grid; place-items: center; padding: 1rem; }
+      model-viewer { width: min(100%, 50rem); height: min(72vh, 42rem); min-height: 24rem; background: radial-gradient(circle, #fff 0%, #fff8f2 72%); --poster-color: transparent; }
+      footer { text-align: center; color: #67483a; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <header><h1>SOK Orange Juice · 250 ml</h1></header>
+    <main>
+      <model-viewer
+        src="./models/sok-carton.glb"
+        alt="A 3D model of a 250 millilitre SOK orange juice carton"
+        auto-rotate
+        camera-controls
+        ar
+        shadow-intensity="1"
+        exposure="1"
+        loading="eager">
+      </model-viewer>
+    </main>
+    <footer>Drag to explore · Select AR to view in your space</footer>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+      }
+    </script>
+  </body>
+</html>
